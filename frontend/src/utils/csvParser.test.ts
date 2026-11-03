@@ -66,6 +66,7 @@ John,Doe,john.doe@example.com,Developer,US,Tech Corp`
       companyName: 'Tech Corp',
       isValid: true,
       errors: [],
+      warnings: [],
       rowIndex: 2,
     })
   })
@@ -222,5 +223,37 @@ Jane,Johnson,jane@example.com`
     expect(result[0].lastName).toBe('Doe')
     expect(result[0].email).toBe('john@example.com')
     expect(result[0].isValid).toBe(true)
+  })
+
+  it('should parse phoneNumber, yearsAtCurrentCompany and linkedInUrl', () => {
+    const csv = `firstName,lastName,email,phoneNumber,yearsAtCurrentCompany,LinkedInUrl
+John,Doe,john@example.com,+1-555-0100, 4 ,https://linkedin.com/in/johndoe
+Jane,Roe,jane@example.com,,0,`
+
+    const result = parseCsv(csv)
+
+    expect(result[0].phoneNumber).toBe('+1-555-0100')
+    expect(result[0].yearsAtCurrentCompany).toBe(4)
+    expect(result[0].linkedInUrl).toBe('https://linkedin.com/in/johndoe')
+    expect(result[0].warnings).toEqual([])
+    expect(result[1].phoneNumber).toBeUndefined()
+    expect(result[1].yearsAtCurrentCompany).toBe(0)
+    expect(result[1].linkedInUrl).toBeUndefined()
+  })
+
+  it('should leave invalid yearsAtCurrentCompany empty with a warning and keep the row valid', () => {
+    const csv = `firstName,lastName,email,yearsAtCurrentCompany
+John,Doe,john@example.com,abc
+Jane,Roe,jane@example.com,2.5
+Bob,Smith,bob@example.com,-3`
+
+    const result = parseCsv(csv)
+
+    result.forEach((lead) => {
+      expect(lead.yearsAtCurrentCompany).toBeUndefined()
+      expect(lead.warnings).toHaveLength(1)
+      expect(lead.isValid).toBe(true)
+      expect(lead.errors).toEqual([])
+    })
   })
 })

@@ -229,6 +229,12 @@ app.post('/leads/bulk', async (req: Request, res: Response) => {
             jobTitle: lead.jobTitle ? lead.jobTitle.trim() : null,
             countryCode: lead.countryCode ? lead.countryCode.trim() : null,
             companyName: lead.companyName ? lead.companyName.trim() : null,
+            phoneNumber: lead.phoneNumber ? lead.phoneNumber.trim() : null,
+            yearsAtCurrentCompany:
+              Number.isInteger(lead.yearsAtCurrentCompany) && lead.yearsAtCurrentCompany >= 0
+                ? lead.yearsAtCurrentCompany
+                : null,
+            linkedInUrl: lead.linkedInUrl ? lead.linkedInUrl.trim() : null,
           },
         })
         importedCount++

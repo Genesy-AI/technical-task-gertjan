@@ -23,6 +23,9 @@ export const MessageTemplateModal: FC<MessageTemplateModalProps> = ({
     generatedCount: number
     errors: Array<{ leadId: number; leadName: string; error: string }>
   } | null>(null)
+  const [fieldSearch, setFieldSearch] = useState('')
+  const [isFieldDropdownOpen, setIsFieldDropdownOpen] = useState(false)
+  const [highlightedFieldIndex, setHighlightedFieldIndex] = useState(0)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const queryClient = useQueryClient()
 
@@ -75,6 +78,7 @@ export const MessageTemplateModal: FC<MessageTemplateModalProps> = ({
       onClose()
       setTemplate('')
       setGenerationResult(null)
+      setFieldSearch('')
     }
   }, [generateMessagesMutation.isPending, onClose])
 
@@ -106,7 +110,21 @@ export const MessageTemplateModal: FC<MessageTemplateModalProps> = ({
     }
   }, [isOpen, handleClose])
 
-  const availableFields = ['firstName', 'lastName', 'email', 'jobTitle', 'companyName', 'countryCode']
+  const availableFields = [
+    'firstName',
+    'lastName',
+    'email',
+    'jobTitle',
+    'companyName',
+    'countryCode',
+    'phoneNumber',
+    'yearsAtCurrentCompany',
+    'linkedInUrl',
+  ]
+
+  const filteredFields = availableFields.filter((field) =>
+    field.toLowerCase().includes(fieldSearch.trim().toLowerCase())
+  )
 
   const insertField = (field: string) => {
     if (textareaRef.current) {
@@ -120,6 +138,31 @@ export const MessageTemplateModal: FC<MessageTemplateModalProps> = ({
         textarea.focus()
         textarea.setSelectionRange(start + field.length + 2, start + field.length + 2)
       }, 0)
+    }
+  }
+
+  const selectField = (field: string) => {
+    insertField(field)
+    setFieldSearch('')
+    setIsFieldDropdownOpen(false)
+  }
+
+  const handleFieldSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setIsFieldDropdownOpen(true)
+      setHighlightedFieldIndex((index) => Math.min(index + 1, filteredFields.length - 1))
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setHighlightedFieldIndex((index) => Math.max(index - 1, 0))
+    } else if (e.key === 'Enter') {
+      e.preventDefault()
+      if (isFieldDropdownOpen && filteredFields[highlightedFieldIndex]) {
+        selectField(filteredFields[highlightedFieldIndex])
+      }
+    } else if (e.key === 'Escape' && isFieldDropdownOpen) {
+      e.stopPropagation()
+      setIsFieldDropdownOpen(false)
     }
   }
 
@@ -156,18 +199,44 @@ export const MessageTemplateModal: FC<MessageTemplateModalProps> = ({
                 Message Template
               </label>
               <div className="space-y-3">
-                <div className="flex flex-wrap gap-2">
-                  <span className="text-sm text-gray-600">Insert field:</span>
-                  {availableFields.map((field) => (
-                    <button
-                      key={field}
-                      type="button"
-                      onClick={() => insertField(field)}
-                      className="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded hover:bg-blue-200 transition-colors"
-                    >
-                      {`{${field}}`}
-                    </button>
-                  ))}
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={fieldSearch}
+                    onChange={(e) => {
+                      setFieldSearch(e.target.value)
+                      setHighlightedFieldIndex(0)
+                      setIsFieldDropdownOpen(true)
+                    }}
+                    onFocus={() => setIsFieldDropdownOpen(true)}
+                    onBlur={() => setIsFieldDropdownOpen(false)}
+                    onKeyDown={handleFieldSearchKeyDown}
+                    placeholder="Search a field to insert..."
+                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  />
+                  {isFieldDropdownOpen && (
+                    <ul className="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto bg-white border border-gray-200 rounded-md shadow-lg">
+                      {filteredFields.length === 0 ? (
+                        <li className="px-3 py-2 text-sm text-gray-500">No matching fields</li>
+                      ) : (
+                        filteredFields.map((field, index) => (
+                          <li
+                            key={field}
+                            onMouseDown={(e) => {
+                              e.preventDefault()
+                              selectField(field)
+                            }}
+                            onMouseEnter={() => setHighlightedFieldIndex(index)}
+                            className={`px-3 py-2 text-sm cursor-pointer ${
+                              index === highlightedFieldIndex ? 'bg-blue-100 text-blue-800' : 'text-gray-900'
+                            }`}
+                          >
+                            {`{${field}}`}
+                          </li>
+                        ))
+                      )}
+                    </ul>
+                  )}
                 </div>
                 <textarea
                   ref={textareaRef}

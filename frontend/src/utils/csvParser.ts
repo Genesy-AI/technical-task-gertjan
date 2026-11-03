@@ -7,8 +7,12 @@ export interface CsvLead {
   jobTitle?: string
   countryCode?: string
   companyName?: string
+  phoneNumber?: string
+  yearsAtCurrentCompany?: number
+  linkedInUrl?: string
   isValid: boolean
   errors: string[]
+  warnings: string[]
   rowIndex: number
 }
 
@@ -49,6 +53,7 @@ export const parseCsv = (content: string): CsvLead[] => {
     if (Object.values(row).every((value) => !value)) return
 
     const lead: Partial<CsvLead> = { rowIndex: index + 2 }
+    let yearsAtCurrentCompany = ''
 
     Object.entries(row).forEach(([header, value]) => {
       const normalizedHeader = header.toLowerCase().replace(/[^a-z]/g, '')
@@ -73,6 +78,15 @@ export const parseCsv = (content: string): CsvLead[] => {
         case 'companyname':
           lead.companyName = trimmedValue || undefined
           break
+        case 'phonenumber':
+          lead.phoneNumber = trimmedValue || undefined
+          break
+        case 'yearsatcurrentcompany':
+          yearsAtCurrentCompany = trimmedValue
+          break
+        case 'linkedinurl':
+          lead.linkedInUrl = trimmedValue || undefined
+          break
       }
     })
 
@@ -89,6 +103,13 @@ export const parseCsv = (content: string): CsvLead[] => {
       errors.push('Invalid email format')
     }
 
+    const warnings: string[] = []
+    if (/^\d+$/.test(yearsAtCurrentCompany)) {
+      lead.yearsAtCurrentCompany = Number(yearsAtCurrentCompany)
+    } else if (yearsAtCurrentCompany) {
+      warnings.push('Invalid yearsAtCurrentCompany, must be a whole number. Imported without it')
+    }
+
     data.push({
       ...lead,
       firstName: lead.firstName || '',
@@ -96,6 +117,7 @@ export const parseCsv = (content: string): CsvLead[] => {
       email: lead.email || '',
       isValid: errors.length === 0,
       errors,
+      warnings,
     } as CsvLead)
   })
 

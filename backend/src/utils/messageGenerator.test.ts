@@ -74,6 +74,34 @@ describe('generateMessageFromTemplate', () => {
     })
   })
 
+  describe('phoneNumber, yearsAtCurrentCompany and linkedInUrl fields', () => {
+    const leadWithNewFields: Lead = {
+      ...fullLead,
+      phoneNumber: '+1-555-0100',
+      yearsAtCurrentCompany: 4,
+      linkedInUrl: 'https://linkedin.com/in/johndoe',
+    }
+
+    it('should replace the new fields in template', () => {
+      const template = 'Call {phoneNumber}, {yearsAtCurrentCompany} years, see {linkedInUrl}'
+      const result = generateMessageFromTemplate(template, leadWithNewFields)
+      expect(result).toBe('Call +1-555-0100, 4 years, see https://linkedin.com/in/johndoe')
+    })
+
+    it('should treat yearsAtCurrentCompany of 0 as present', () => {
+      const template = '{yearsAtCurrentCompany} years'
+      const result = generateMessageFromTemplate(template, { ...leadWithNewFields, yearsAtCurrentCompany: 0 })
+      expect(result).toBe('0 years')
+    })
+
+    it('should throw error when a new field is missing', () => {
+      const template = 'Hi {firstName}, {yearsAtCurrentCompany} years'
+      expect(() => generateMessageFromTemplate(template, fullLead)).toThrow(
+        'Missing required field: yearsAtCurrentCompany'
+      )
+    })
+  })
+
   describe('error handling for missing fields', () => {
     it('should throw error when field is null', () => {
       const template = 'Hello {firstName} {lastName}!'
