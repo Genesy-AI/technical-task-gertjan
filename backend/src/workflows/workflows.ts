@@ -3,6 +3,11 @@ import type * as activities from './activities'
 
 const { verifyEmail } = proxyActivities<typeof activities>({
   startToCloseTimeout: '1 second',
+  retry: {
+    maximumAttempts: 3,
+    initialInterval: '1 second',
+    backoffCoefficient: 1,
+  },
 })
 
 export async function verifyEmailWorkflow(email: string): Promise<boolean> {
