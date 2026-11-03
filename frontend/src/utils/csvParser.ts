@@ -1,4 +1,5 @@
 import Papa from 'papaparse'
+import countries from 'i18n-iso-countries'
 
 export interface CsvLead {
   firstName: string
@@ -19,6 +20,11 @@ export interface CsvLead {
 export const isValidEmail = (email: string): boolean => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
   return emailRegex.test(email)
+}
+
+export const normalizeCountryCode = (code: string): string | undefined => {
+  if (!/^[A-Za-z]{2,3}$/.test(code) || !countries.isValid(code)) return undefined
+  return countries.toAlpha2(code.toUpperCase())
 }
 
 export const parseCsv = (content: string): CsvLead[] => {
@@ -108,6 +114,13 @@ export const parseCsv = (content: string): CsvLead[] => {
       lead.yearsAtCurrentCompany = Number(yearsAtCurrentCompany)
     } else if (yearsAtCurrentCompany) {
       warnings.push('Invalid yearsAtCurrentCompany, must be a whole number. Imported without it')
+    }
+    if (lead.countryCode) {
+      const countryCode = normalizeCountryCode(lead.countryCode)
+      if (!countryCode) {
+        warnings.push('Invalid countryCode, must be an ISO 3166 alpha-2 or alpha-3 code. Imported without it')
+      }
+      lead.countryCode = countryCode
     }
 
     data.push({

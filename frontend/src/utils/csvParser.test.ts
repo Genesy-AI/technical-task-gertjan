@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseCsv, isValidEmail } from './csvParser'
+import { parseCsv, isValidEmail, normalizeCountryCode } from './csvParser'
 
 describe('isValidEmail', () => {
   it('should return true for valid email addresses', () => {
@@ -17,6 +17,23 @@ describe('isValidEmail', () => {
     expect(isValidEmail('test.example.com')).toBe(false)
     expect(isValidEmail('test@.com')).toBe(false)
     expect(isValidEmail('test@example')).toBe(false)
+  })
+})
+
+describe('normalizeCountryCode', () => {
+  it('should normalize alpha-2 and alpha-3 codes in any case to uppercase alpha-2', () => {
+    expect(normalizeCountryCode('NL')).toBe('NL')
+    expect(normalizeCountryCode('nl')).toBe('NL')
+    expect(normalizeCountryCode('NLD')).toBe('NL')
+    expect(normalizeCountryCode('nld')).toBe('NL')
+  })
+
+  it('should return undefined for invalid codes', () => {
+    expect(normalizeCountryCode('XXX')).toBeUndefined()
+    expect(normalizeCountryCode('ZZ')).toBeUndefined()
+    expect(normalizeCountryCode('12')).toBeUndefined()
+    expect(normalizeCountryCode('012')).toBeUndefined()
+    expect(normalizeCountryCode('N1')).toBeUndefined()
   })
 })
 
@@ -255,5 +272,19 @@ Bob,Smith,bob@example.com,-3`
       expect(lead.isValid).toBe(true)
       expect(lead.errors).toEqual([])
     })
+  })
+
+  it('should leave invalid countryCode empty with a warning and keep the row valid', () => {
+    const csv = `firstName,lastName,email,countryCode
+John,Doe,john@example.com,XXX
+Jane,Roe,jane@example.com,deu`
+
+    const result = parseCsv(csv)
+
+    expect(result[0].countryCode).toBeUndefined()
+    expect(result[0].warnings).toHaveLength(1)
+    expect(result[0].isValid).toBe(true)
+    expect(result[1].countryCode).toBe('DE')
+    expect(result[1].warnings).toEqual([])
   })
 })

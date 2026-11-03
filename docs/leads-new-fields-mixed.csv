@@ -2,18 +2,18 @@ firstName,lastName,email,jobTitle,countryCode,companyName,phoneNumber,yearsAtCur
 Laura,Bennett,laura.bennett@example.com,Product Manager,US,Northwind Labs,+1-415-555-0142,4,https://www.linkedin.com/in/laurabennett
 Tomás,Ortega,tomas.ortega@example.es,Sales Director,ES,Iberia Retail,+34 612 345 678,12,https://www.linkedin.com/in/tomasortega
 Priya,Raman,priya.raman@example.in,Data Analyst,IN,Bluepeak Analytics,,0,
-Marco,Rossi,marco.rossi@example.it,,IT,,+39 320 555 0199,,https://www.linkedin.com/in/marcorossi
+Marco,Rossi,marco.rossi@example.it,,ita,,+39 320 555 0199,,https://www.linkedin.com/in/marcorossi
 Sophie,Laurent,sophie.laurent@example.fr,Marketing Lead,FR,Maison Verte,+33 6 12 34 56 78,abc,https://www.linkedin.com/in/sophielaurent
 Daniel,Kim,daniel.kim@example.com,Engineer,KR,Hanbit Tech,010-5555-0123,2.5,
-Emma,Visser,emma.visser@example.nl,Recruiter,NL,Talentwerk,+31 6 5555 0101,-3,https://www.linkedin.com/in/emmavisser
+Emma,Visser,emma.visser@example.nl,Recruiter,nl,Talentwerk,+31 6 5555 0101,-3,https://www.linkedin.com/in/emmavisser
 Oliver,Hughes,oliver.hughes@example.co.uk,CFO,GB,Thames Capital,020 7946 0018, 7 ,https://www.linkedin.com/in/oliverhughes
 ,Novak,petra.novak@example.cz,Consultant,CZ,Praha Partners,+420 601 555 012,3,
 Ahmed,Hassan,,Operations Manager,EG,Nile Logistics,+20 100 555 0177,6,https://www.linkedin.com/in/ahmedhassan
 Lucas,Silva,lucas.silva@invalid,Designer,BR,Studio Sol,+55 11 95555 0100,5,https://www.linkedin.com/in/lucassilva
 Laura,Bennett,laura.b@example.com,Product Manager,US,Northwind Labs,+1-415-555-0142,4,https://www.linkedin.com/in/laurabennett
 Nina,Berg,nina.berg@example.no,HR Manager,NO,Fjord Systems,+47 412 55 012,8,not-a-url
-Jonas,Weber,jonas.weber@example.de,Account Executive,DE,Rhein Digital,+49 151 5555 0123,3,linkedin.com/in/jonasweber
+Jonas,Weber,jonas.weber@example.de,Account Executive,DEU,Rhein Digital,+49 151 5555 0123,3,linkedin.com/in/jonasweber
 Chloe,Martin,chloe.martin@example.ca,Developer,CA,Maple Soft,+1-604-555-0177,1,https://www.facebook.com/chloemartin
-Ravi,Patel,ravi.patel@example.com,Architect,US,Skyline Build,+1-212-555-0199,15,htps://www.linkedin/ravipatel
+Ravi,Patel,ravi.patel@example.com,Architect,ZZ,Skyline Build,+1-212-555-0199,15,htps://www.linkedin/ravipatel
 Hannah,,hannah.schmidt@example.at,Controller,AT,Alpen Finanz,+43 660 555 0123,five,https://www.linkedin.com/in/hannahschmidt
 Mateo,Garcia,mateo.garcia@example,Support Lead,MX,Azteca Cloud,+52 55 5555 0144,-1,https://www.linkedin.com/in/mateogarcia
